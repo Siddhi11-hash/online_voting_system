@@ -1,0 +1,74 @@
+<% title = 'Manage Elections' %>
+<% currentPage = 'elections' %>
+<%- include('partials/header') %>
+
+<% if (error) { %><div class="alert error"><%= error %></div><% } %>
+<% if (success) { %><div class="alert success"><%= success %></div><% } %>
+
+<div class="card">
+  <h2>Create an Election</h2>
+  <% if (classes.length === 0) { %>
+    <p>Create a class first.</p>
+  <% } else { %>
+    <form method="POST" action="/admin/elections/add" id="election-form">
+      <label>Class</label>
+      <select name="classId" required>
+        <% classes.forEach(function(c) { %>
+          <option value="<%= c.id %>"><%= c.name %> - <%= c.section %></option>
+        <% }); %>
+      </select>
+      <label>Election Title</label>
+      <input type="text" name="title" placeholder="e.g. CR Election - Semester 5" required>
+      <label>Start Date &amp; Time</label>
+      <input type="datetime-local" name="startTime" required>
+      <label>End Date &amp; Time</label>
+      <input type="datetime-local" name="endTime" required>
+      <!-- Tells the server which real-world timezone these times were entered in,
+           so "start voting at 10:47" means 10:47 in YOUR timezone, not the server's. -->
+      <input type="hidden" name="tzOffsetMinutes" id="tzOffsetMinutes">
+      <button type="submit">Create Election</button>
+    </form>
+    <script>
+      document.getElementById('election-form').addEventListener('submit', function () {
+        document.getElementById('tzOffsetMinutes').value = new Date().getTimezoneOffset();
+      });
+    </script>
+  <% } %>
+</div>
+
+<div class="card">
+  <h2>All Elections</h2>
+  <div class="table-scroll"><table>
+    <tr><th>Title</th><th>Class</th><th>Start</th><th>End</th><th>Status</th><th>Published</th><th></th></tr>
+    <% elections.forEach(function(e) { %>
+      <tr>
+        <td><%= e.title %></td>
+        <td><%= e.class_name %> - <%= e.section %></td>
+        <td><span class="local-time" data-iso="<%= e.start_time %>"><%= e.start_time %></span></td>
+        <td><span class="local-time" data-iso="<%= e.end_time %>"><%= e.end_time %></span></td>
+        <td><span class="badge <%= e.status.toLowerCase() %>"><%= e.status %></span></td>
+        <td><%= e.result_published ? 'Yes' : 'No' %></td>
+        <td>
+          <% if (e.status === 'PENDING') { %>
+            <form class="inline-form" method="POST" action="/admin/elections/activate/<%= e.id %>">
+              <button type="submit">Activate</button>
+            </form>
+          <% } %>
+          <% if (e.status === 'ACTIVE') { %>
+            <form class="inline-form" method="POST" action="/admin/elections/close/<%= e.id %>" onsubmit="return confirm('Close this election? Students will no longer be able to vote.');">
+              <button type="submit" class="danger">Close</button>
+            </form>
+          <% } %>
+          <% if (e.status === 'CLOSED' && !e.result_published) { %>
+            <form class="inline-form" method="POST" action="/admin/elections/publish/<%= e.id %>">
+              <button type="submit">Publish Result</button>
+            </form>
+          <% } %>
+        </td>
+      </tr>
+    <% }); %>
+  </table></div>
+  <% if (elections.length === 0) { %><p>No elections yet.</p><% } %>
+</div>
+
+<%- include('partials/footer') %>

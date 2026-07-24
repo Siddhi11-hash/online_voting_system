@@ -1,0 +1,18 @@
+<% title = 'My Profile' %>
+<%- include('partials/header') %>
+
+<div class="card">
+  <h2>My Profile</h2>
+  <div class="table-scroll"><table>
+    <tr><th>Student ID</th><td><%= student.id %></td></tr>
+    <tr><th>Full Name</th><td><%= student.full_name %></td></tr>
+    <tr><th>Email</th><td><%= student.email || '-' %></td></tr>
+    <tr><th>Class</th><td><%= student.class_name %> - <%= student.section %></td></tr>
+  </table></div>
+  <div class="quick-actions">
+    <a class="btn secondary" href="/student/reset-password">Change Password</a>
+    <a class="btn secondary" href="/student">Back to Dashboard</a>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

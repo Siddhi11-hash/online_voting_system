@@ -1,0 +1,32 @@
+<% title = 'Student Dashboard' %>
+<%- include('partials/header') %>
+
+<% if (error) { %><div class="alert error"><%= error %></div><% } %>
+<% if (success) { %><div class="alert success"><%= success %></div><% } %>
+
+<div class="card">
+  <h2>Welcome, <%= sessionName %></h2>
+
+  <% if (!election && !publishedElection) { %>
+    <p>There is no active CR election for your class right now. Check back later.</p>
+
+  <% } else if (election && hasVoted && !election.result_published) { %>
+    <p>You have already voted in <b><%= election.title %></b>.</p>
+    <p>Results will appear here once your teacher publishes them.</p>
+
+  <% } else if (election && hasVoted && election.result_published) { %>
+    <p>You already voted in <b><%= election.title %></b>. The result is published.</p>
+    <a class="btn" href="/student/results">View Results</a>
+
+  <% } else if (election && !hasVoted) { %>
+    <p>There is an active election: <b><%= election.title %></b></p>
+    <p>Voting window: <span class="local-time" data-iso="<%= election.start_time %>"><%= election.start_time %></span> to <span class="local-time" data-iso="<%= election.end_time %>"><%= election.end_time %></span></p>
+    <a class="btn" href="/student/vote">Vote Now</a>
+
+  <% } else if (publishedElection) { %>
+    <p>Result available for <b><%= publishedElection.title %></b>.</p>
+    <a class="btn" href="/student/results">View Results</a>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,70 @@
+<% title = 'Results & Stats' %>
+<% currentPage = 'results' %>
+<%- include('partials/header') %>
+
+<div class="card">
+  <h2>Select Election</h2>
+  <% if (elections.length === 0) { %>
+    <p>No elections yet.</p>
+  <% } else { %>
+    <form method="GET" action="/admin/results">
+      <select name="electionId" onchange="this.form.submit()">
+        <% elections.forEach(function(e) { %>
+          <option value="<%= e.id %>" <%= selectedElectionId === e.id ? 'selected' : '' %>>
+            <%= e.title %> (<%= e.class_name %> - <%= e.section %>) - <%= e.status %>
+          </option>
+        <% }); %>
+      </select>
+    </form>
+  <% } %>
+</div>
+
+<% if (selectedElection) {
+  const maxVotes = Math.max(0, ...results.map(r => r.vote_count));
+%>
+  <div class="card">
+    <h2><%= selectedElection.title %></h2>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="num"><%= participation %></div>Students Voted</div>
+      <div class="stat-box"><div class="num"><%= results.length %></div>Candidates</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Vote Counts</h3>
+    <% const totalVotes = results.reduce((sum, r) => sum + Number(r.vote_count), 0); %>
+    <% if (results.length === 0) { %>
+      <p>No candidates registered for this election.</p>
+    <% } else { %>
+      <div class="result-list">
+        <% results.forEach(function(r) {
+          const pct = totalVotes > 0 ? Math.round((r.vote_count / totalVotes) * 100) : 0;
+          const isLeading = r.vote_count === maxVotes && maxVotes > 0;
+        %>
+          <div class="result-row<%= isLeading ? ' is-leading' : '' %>">
+            <div class="result-row-top">
+              <span class="result-row-name"><%= r.full_name %><span class="result-row-id">#<%= r.student_id %></span><% if (isLeading) { %><span class="winner">🏆 Leading</span><% } %></span>
+              <span class="result-row-stats"><b><%= r.vote_count %></b> vote<%= r.vote_count === 1 ? '' : 's' %> · <%= pct %>%</span>
+            </div>
+            <div class="result-bar-track"><div class="result-bar-fill" style="width:<%= pct %>%"></div></div>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h3>Participation (who voted - not who they voted for)</h3>
+    <p style="color:#666; font-size:13px;">
+      This list only shows that a student cast a vote. Ballot choices are never linked back
+      to individual students anywhere in this system - only aggregated counts (above) are stored per candidate.
+    </p>
+    <% if (votedStudentIds.length === 0) { %>
+      <p>No votes cast yet.</p>
+    <% } else { %>
+      <p><%= votedStudentIds.join(', ') %></p>
+    <% } %>
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>

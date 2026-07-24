@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#1e1b4b"><title><%= typeof title !== 'undefined' ? title : 'CR Voting System' %></title><link rel="stylesheet" href="/style.css?v=4"></head><body>
+<% if (sessionRole === 'teacher' || sessionRole === 'student') { %>
+<nav class="navbar">
+  <div class="brand"><span class="brand-mark">🗳️</span><span>CR Voting <%= sessionRole === 'teacher' ? 'Admin' : 'Portal' %></span></div>
+  <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" onclick="toggleNav(this)">☰</button>
+  <div class="links" id="navLinks">
+  <% if (sessionRole === 'teacher') { %>
+    <a href="/admin" class="<%= typeof currentPage !== 'undefined' && currentPage === 'home' ? 'active' : '' %>">Dashboard</a><a href="/admin/classes" class="<%= typeof currentPage !== 'undefined' && currentPage === 'classes' ? 'active' : '' %>">Classes</a><a href="/admin/students" class="<%= typeof currentPage !== 'undefined' && currentPage === 'students' ? 'active' : '' %>">Students</a><a href="/admin/elections" class="<%= typeof currentPage !== 'undefined' && currentPage === 'elections' ? 'active' : '' %>">Elections</a><a href="/admin/candidates" class="<%= typeof currentPage !== 'undefined' && currentPage === 'candidates' ? 'active' : '' %>">Candidates</a><a href="/admin/results" class="<%= typeof currentPage !== 'undefined' && currentPage === 'results' ? 'active' : '' %>">Results</a><a href="/admin/profile" class="<%= typeof currentPage !== 'undefined' && currentPage === 'profile' ? 'active' : '' %>">Profile</a>
+  <% } else { %><a href="/student">Dashboard</a><a href="/student/profile">Profile</a><a href="/student/reset-password">Security</a><% } %>
+  <a href="/logout">Sign out · <%= sessionName %></a></div>
+</nav><% } %><main class="container">

@@ -1,0 +1,32 @@
+<% title = 'Election Results' %>
+<%- include('partials/header') %>
+
+<div class="card">
+  <h2>Results: <%= election.title %></h2>
+
+  <% const maxVotes = Math.max(0, ...results.map(r => r.vote_count)); %>
+  <% const totalVotes = results.reduce((sum, r) => sum + Number(r.vote_count), 0); %>
+
+  <% if (results.length === 0) { %>
+    <p>No candidates registered for this election.</p>
+  <% } else { %>
+    <div class="result-list">
+      <% results.forEach(function(r) {
+        const pct = totalVotes > 0 ? Math.round((r.vote_count / totalVotes) * 100) : 0;
+        const isLeading = r.vote_count === maxVotes && maxVotes > 0;
+      %>
+        <div class="result-row<%= isLeading ? ' is-leading' : '' %>">
+          <div class="result-row-top">
+            <span class="result-row-name"><%= r.full_name %><span class="result-row-id">#<%= r.student_id %></span><% if (isLeading) { %><span class="winner">🏆 Winner</span><% } %></span>
+            <span class="result-row-stats"><b><%= r.vote_count %></b> vote<%= r.vote_count === 1 ? '' : 's' %> · <%= pct %>%</span>
+          </div>
+          <div class="result-bar-track"><div class="result-bar-fill" style="width:<%= pct %>%"></div></div>
+        </div>
+      <% }); %>
+    </div>
+  <% } %>
+
+  <a href="/student" class="btn secondary">Back to Dashboard</a>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,29 @@
+<% title = 'My Profile' %>
+<% currentPage = 'profile' %>
+<%- include('partials/header') %>
+
+<% if (error) { %><div class="alert error"><%= error %></div><% } %>
+<% if (success) { %><div class="alert success"><%= success %></div><% } %>
+
+<div class="card">
+  <h2>My Profile</h2>
+  <div class="table-scroll"><table>
+    <tr><th>Username</th><td><%= teacher.username %></td></tr>
+    <tr><th>Full Name</th><td><%= teacher.full_name %></td></tr>
+  </table></div>
+</div>
+
+<div class="card">
+  <h2>Change Password</h2>
+  <form method="POST" action="/admin/change-password">
+    <label>Current Password</label>
+    <input type="password" name="currentPassword" required>
+    <label>New Password</label>
+    <input type="password" name="newPassword" required minlength="4">
+    <label>Confirm New Password</label>
+    <input type="password" name="confirmPassword" required minlength="4">
+    <button type="submit">Update Password</button>
+  </form>
+</div>
+
+<%- include('partials/footer') %>

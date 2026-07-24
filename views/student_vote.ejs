@@ -1,0 +1,30 @@
+<% title = 'Cast Your Vote' %>
+<%- include('partials/header') %>
+
+<div class="card">
+  <h2><%= election.title %></h2>
+  <p>Voting closes: <span class="local-time" data-iso="<%= election.end_time %>"><%= election.end_time %></span></p>
+
+  <% if (candidates.length === 0) { %>
+    <p>No candidates have been registered for this election yet. Please check back later.</p>
+  <% } else { %>
+    <form method="POST" action="/student/vote" onsubmit="return confirm('Are you sure you want to cast your vote? This cannot be undone.');">
+      <input type="hidden" name="electionId" value="<%= election.id %>">
+
+      <% candidates.forEach(function(c) { %>
+        <div class="candidate-option">
+          <label>
+            <input type="radio" name="candidateId" value="<%= c.id %>" required>
+            <%= c.full_name %> (<%= c.student_id %>)
+          </label>
+          <% if (c.manifesto) { %><p><%= c.manifesto %></p><% } %>
+        </div>
+      <% }); %>
+
+      <button type="submit">Cast My Vote</button>
+      <a href="/student" class="btn secondary">Cancel</a>
+    </form>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

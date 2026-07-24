@@ -1,0 +1,31 @@
+<% title = 'Admin Dashboard' %>
+<% currentPage = 'home' %>
+<%- include('partials/header') %>
+
+<div class="card">
+  <div class="eyebrow">Administration overview</div>
+  <h2>Welcome back, <%= sessionName %></h2>
+  <p>Manage classes, students and elections from one streamlined dashboard.</p>
+
+  <div class="stat-grid">
+    <div class="stat-box"><div class="num"><%= classCount %></div>Classes</div>
+    <div class="stat-box"><div class="num"><%= studentCount %></div>Students</div>
+    <div class="stat-box"><div class="num"><%= electionCount %></div>Total Elections</div>
+    <div class="stat-box"><div class="num"><%= activeCount %></div>Active Now</div>
+  </div>
+  <div class="quick-actions"><a class="btn" href="/admin/elections">Manage Elections</a><a class="btn ghost" href="/admin/students">Manage Students</a><a class="btn ghost" href="/admin/results">View Results</a></div>
+</div>
+
+<div class="card">
+  <div class="eyebrow">Getting started</div><h3>Election workflow</h3>
+  <ol>
+    <li>Create a <a href="/admin/classes">Class</a></li>
+    <li>Add <a href="/admin/students">Students</a> to that class</li>
+    <li>Create an <a href="/admin/elections">Election</a> for the class</li>
+    <li>Register <a href="/admin/candidates">Candidates</a> for the election</li>
+    <li>Activate the election so students can vote</li>
+    <li>Close the election, then publish the <a href="/admin/results">Results</a></li>
+  </ol>
+</div>
+
+<%- include('partials/footer') %>

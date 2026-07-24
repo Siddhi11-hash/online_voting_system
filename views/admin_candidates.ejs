@@ -1,0 +1,76 @@
+<% title = 'Manage Candidates' %>
+<% currentPage = 'candidates' %>
+<%- include('partials/header') %>
+
+<% if (error) { %><div class="alert error"><%= error %></div><% } %>
+<% if (success) { %><div class="alert success"><%= success %></div><% } %>
+
+<div class="card">
+  <h2>Select Election</h2>
+  <% if (elections.length === 0) { %>
+    <p>Create an election first.</p>
+  <% } else { %>
+    <form method="GET" action="/admin/candidates">
+      <select name="electionId" onchange="this.form.submit()">
+        <% elections.forEach(function(e) { %>
+          <option value="<%= e.id %>" <%= selectedElectionId === e.id ? 'selected' : '' %>>
+            <%= e.title %> (<%= e.class_name %> - <%= e.section %>) - <%= e.status %>
+          </option>
+        <% }); %>
+      </select>
+    </form>
+  <% } %>
+</div>
+
+<% if (selectedElection) { %>
+  <div class="card">
+    <h2>Register a Candidate for "<%= selectedElection.title %>"</h2>
+    <p style="color:#666; font-size:13px;">The student must belong to the same class this election was created for.</p>
+    <form method="POST" action="/admin/candidates/add">
+      <input type="hidden" name="electionId" value="<%= selectedElection.id %>">
+      <label>Student ID</label>
+      <input type="text" name="studentId" required>
+      <label>Manifesto (optional)</label>
+      <textarea name="manifesto" rows="3"></textarea>
+      <button type="submit">Register Candidate</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Bulk Upload Candidates (CSV)</h2>
+    <p style="color:#666; font-size:13px;">
+      CSV file with a header row, then one row per candidate:<br>
+      <code>studentId,manifesto</code><br>
+      Every student must already exist and belong to <b><%= selectedElection.class_name %> - <%= selectedElection.section %></b>.
+      <a href="/samples/candidates-template.csv" download>Download a sample CSV</a>
+    </p>
+    <form method="POST" action="/admin/candidates/upload" enctype="multipart/form-data">
+      <input type="hidden" name="electionId" value="<%= selectedElection.id %>">
+      <label>CSV File</label>
+      <input type="file" name="csvFile" accept=".csv" required>
+      <button type="submit">Upload Candidates</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Registered Candidates</h2>
+    <div class="table-scroll"><table>
+      <tr><th>Student ID</th><th>Name</th><th>Manifesto</th><th></th></tr>
+      <% candidates.forEach(function(c) { %>
+        <tr>
+          <td><%= c.student_id %></td>
+          <td><%= c.full_name %></td>
+          <td><%= c.manifesto || '-' %></td>
+          <td>
+            <form class="inline-form" method="POST" action="/admin/candidates/delete/<%= c.id %>" onsubmit="return confirm('Remove this candidate?');">
+              <button type="submit" class="danger">Remove</button>
+            </form>
+          </td>
+        </tr>
+      <% }); %>
+    </table></div>
+    <% if (candidates.length === 0) { %><p>No candidates registered for this election yet.</p><% } %>
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>
